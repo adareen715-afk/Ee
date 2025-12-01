@@ -1,0 +1,34 @@
+from flask import Flask, request
+import requests
+
+app = Flask(__name__)
+
+TOKEN = "8550640271:AAFDbtaTDq84UO98o87DSBrAom33xBnh4hw"
+URL = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
+
+FAQ = {
+    "ما هي طريقة التسجيل؟": "يمكنك التسجيل عبر بوابة الجامعة على الرابط ...",
+    "أين المكتبة؟": "المكتبة تقع في مبنى A الدور الثاني."
+}
+
+@app.route("/bot/webhook", methods=["POST"])
+def webhook():
+    data = request.get_json()
+
+    if "message" in data:
+        chat_id = data["message"]["chat"]["id"]
+        text = data["message"]["text"]
+
+        answer = FAQ.get(text, "عذرًا، لم أفهم سؤالك. تواصل مع قسم الاستقبال.")
+
+        payload = {"chat_id": chat_id, "text": answer}
+        requests.post(URL, json=payload)
+
+    return {"ok": True}
+
+@app.route("/")
+def home():
+    return "Bot is running!"
+
+if __name__ == "__main__":
+    app.run()
